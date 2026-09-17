@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Guidance - Video Portal</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Primary & Brand */
+            --primary-violet: #4F35DF;
+            --primary-purple: #6B3CE9;
+            --primary-dark-navy: #1E1B4B;
+
+            /* Backgrounds & Neutrals */
+            --bg-page: #F8F8FC;
+            --bg-canvas-soft: #F0EFFE;
+            --surface-card: #FFFFFF;
+            --border-light: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-muted: #64748B;
+
+            /* Accents & Badges */
+            --accent-green-mint: #22C55E;
+            --accent-red-coral: #FF4D4D;
+            --accent-purple: #9333EA;
+
+            /* Translucent Overlays */
+            --overlay-light: rgba(255, 255, 255, 0.2);
+
+            /* Radius & Layout */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-full: 9999px;
+            --shadow-subtle: 0 4px 20px -2px rgba(30, 27, 75, 0.08);
+            --shadow-elevated: 0 12px 32px -4px rgba(30, 27, 75, 0.14);
+            --transition: 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Top Navigation */
+        .navbar {
+            display: flex;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 0.9rem 2rem;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .nav-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--primary-dark-navy);
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary-violet), var(--primary-purple));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 12px rgba(79, 53, 223, 0.25);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-subtext {
+            font-size: 0.68rem;
+            color: var(--primary-violet);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .brand-subtext-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-green-mint);
+            border-radius: var(--radius-full);
+            display: inline-block;
+        }
+
+        .nav-link-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-canvas-soft);
+            color: var(--primary-violet);
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid var(--border-light);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin: 1rem 0 2.5rem 0;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            background: var(--bg-canvas-soft);
+            border: 1px solid rgba(79, 53, 223, 0.2);
+            color: var(--primary-violet);
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-title {
+            font-size: 2.7rem;
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--primary-dark-navy);
+            letter-spacing: -0.03em;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, var(--primary-violet), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 580px;
+            margin: 0.85rem auto 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Search Box */
+        .search-box {
+            max-width: 540px;
+            margin: 0 auto 3rem auto;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 20px 13px 48px;
+            border-radius: var(--radius-full);
+            background: var(--surface-card);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            outline: none;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-subtle);
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-violet);
+            box-shadow: 0 0 0 3px rgba(79, 53, 223, 0.12);
+        }
+
+        /* Course Cards Grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .course-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-subtle);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-elevated);
+            border-color: rgba(79, 53, 223, 0.3);
+        }
+
+        .course-card img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            background: var(--bg-canvas-soft);
+        }
+
+        .card-content {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-category {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--primary-violet);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--bg-canvas-soft);
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            width: fit-content;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            margin-top: 8px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--text-primary);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 27, 75, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .player-modal {
+            background: var(--surface-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 1160px;
+            max-height: 94vh;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            overflow: hidden;
+            box-shadow: var(--shadow-elevated);
+        }
+
+        .player-main {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            max-height: 94vh;
+            background: var(--surface-card);
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid var(--border-light);
+            background: #ffffff;
+        }
+
+        .player-course-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-dark-navy);
+        }
+
+        .close-modal-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal-btn:hover {
+            color: var(--accent-red-coral);
+        }
+
+        /* Video Container Cropping (Hides Native Top/Bottom YouTube Bars) */
+        .video-container-wrapper {
+            background: #000000;
+            position: relative;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000000;
+            overflow: hidden;
+        }
+
+        .video-wrapper iframe, #ytPlayerMount {
+            position: absolute;
+            top: -65px;
+            left: 0;
+            width: 100%;
+            height: calc(100% + 130px);
+            border: 0;
+        }
+
+        .video-click-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .big-center-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 66px;
+            height: 66px;
+            background: linear-gradient(135deg, var(--primary-violet), var(--primary-purple));
+            border-radius: var(--radius-full);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.6rem;
+            z-index: 15;
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgba(79, 53, 223, 0.4);
+        }
+
+        /* Modernized Custom Controls Bar */
+        .custom-video-controls-bar {
+            background: linear-gradient(180deg, #18153d 0%, #100d2b 100%);
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        /* Upgraded Scrub / Timeline Slider */
+        .custom-scrub-container {
+            position: relative;
+            width: 100%;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .custom-scrub-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            height: 5px;
+            border-radius: var(--radius-full);
+            outline: none;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+
+        .custom-scrub-container:hover .custom-scrub-slider {
+            height: 7px;
+        }
+
+        .custom-scrub-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: var(--radius-full);
+            background: #ffffff;
+            border: 3px solid var(--primary-purple);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(107, 60, 233, 0.9);
+            transition: transform 0.15s ease;
+        }
+
+        .custom-scrub-container:hover .custom-scrub-slider::-webkit-slider-thumb {
+            transform: scale(1.15);
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .controls-left-group, .controls-right-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .ctrl-btn, .ctrl-btn-text, .speed-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: var(--transition);
+        }
+
+        .ctrl-btn:hover, .ctrl-btn-text:hover, .speed-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .custom-time-display {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            margin-left: 2px;
+        }
+
+        .volume-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-slider {
+            width: 70px;
+            height: 4px;
+            accent-color: var(--primary-purple);
+            cursor: pointer;
+        }
+
+        .speed-menu-container {
+            position: relative;
+        }
+
+        .speed-btn {
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+        }
+
+        .speed-menu-dropdown {
+            position: absolute;
+            bottom: 120%;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            z-index: 25;
+            box-shadow: var(--shadow-elevated);
+            min-width: 110px;
+        }
+
+        .speed-option {
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .speed-option:hover, .speed-option.active {
+            background: var(--bg-canvas-soft);
+            color: var(--primary-violet);
+        }
+
+        /* PiP Mini Player Styling */
+        .video-container-wrapper.pip-floating {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 350px;
+            height: 220px;
+            z-index: 99999;
+            box-shadow: var(--shadow-elevated);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 2px solid var(--primary-violet);
+        }
+
+        .pip-title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-dark-navy);
+            color: #ffffff;
+            font-size: 0.78rem;
+            padding: 6px 12px;
+            font-weight: 700;
+        }
+
+        .pip-close-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .pip-placeholder-card {
+            padding: 3.5rem 1.5rem;
+            text-align: center;
+            background: var(--bg-canvas-soft);
+            color: var(--text-muted);
+        }
+
+        /* Video Action Bar */
+        .video-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 1.4rem;
+            border-bottom: 1px solid var(--border-light);
+            gap: 1rem;
+            background: var(--surface-card);
+        }
+
+        .video-meta-info {
+            flex: 1;
+        }
+
+        .video-headline {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary-dark-navy);
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .video-badge-pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--bg-canvas-soft);
+            color: var(--primary-violet);
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            margin-bottom: 8px;
+            border: 1px solid rgba(79, 53, 223, 0.15);
+        }
+
+        .video-description-text {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* YouTube Reaction Pill */
+        .yt-reaction-pill {
+            display: flex;
+            align-items: center;
+            background: var(--bg-canvas-soft);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .reaction-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            padding: 9px 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            transition: var(--transition);
+        }
+
+        .reaction-btn:hover {
+            background: rgba(79, 53, 223, 0.08);
+            color: var(--primary-violet);
+        }
+
+        .reaction-divider {
+            width: 1px;
+            height: 18px;
+            background: var(--border-light);
+        }
+
+        /* Comments Container */
+        .comments-container {
+            padding: 1.5rem;
+            background: var(--surface-card);
+        }
+
+        .comments-heading {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary-dark-navy);
+            margin-bottom: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-input-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .comment-user-input, .comment-text-input {
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .comment-user-input:focus, .comment-text-input:focus {
+            border-color: var(--primary-violet);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(79, 53, 223, 0.1);
+        }
+
+        .comment-user-input {
+            width: 150px;
+        }
+
+        .comment-text-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .comment-submit-btn {
+            background: var(--primary-violet);
+            border: none;
+            color: #ffffff;
+            padding: 11px 22px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .comment-submit-btn:hover {
+            background: var(--primary-purple);
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .comment-card {
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+        }
+
+        .comment-card-author {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary-violet);
+            margin-bottom: 4px;
+        }
+
+        .comment-card-body {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.45;
+        }
+
+        /* Playlist Sidebar */
+        .player-sidebar {
+            background: var(--bg-canvas-soft);
+            border-left: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .sidebar-head {
+            padding: 1.1rem;
+            border-bottom: 1px solid var(--border-light);
+            background: #ffffff;
+        }
+
+        .sidebar-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary-dark-navy);
+        }
+
+        .sidebar-counter {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .lessons-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .lesson-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: background 0.2s ease;
+            background: transparent;
+        }
+
+        .lesson-item:hover {
+            background: #ffffff;
+        }
+
+        .lesson-item.active {
+            background: #ffffff;
+            border-left: 4px solid var(--primary-violet);
+        }
+
+        .lesson-thumb {
+            width: 88px;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            background: var(--border-light);
+        }
+
+        .lesson-item-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--text-primary);
+        }
+
+        .lesson-item-cat {
+            font-size: 0.72rem;
+            color: var(--primary-violet);
+            font-weight: 600;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .btn-ret-pip {
+            margin-top: 12px;
+            background: var(--primary-violet);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        @media (max-width: 920px) {
+            .player-modal {
+                grid-template-columns: 1fr;
+            }
+            .player-sidebar {
+                height: 260px;
+                border-left: none;
+                border-top: 1px solid var(--border-light);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar" id="mainNavbar">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <div class="brand-text">Career Guidance</div>
+                    <div class="brand-subtext">
+                        <span class="brand-subtext-dot"></span>
+                        EXPLORE YOUR FUTURE
+                    </div>
+                </div>
+            </a>
+
+            <div>
+                <a href="#coursesGrid" class="nav-link-pill">
+                    <i class="fa-solid fa-compass"></i>
+                    <span>Explore Roadmaps</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        <section class="hero">
+            <div class="hero-badge">
+                <i class="fa-solid fa-sparkles"></i> 100% Free Video Roadmaps
+            </div>
+            <h1 class="hero-title">Learn New Skills With <br><span>Career Guidance</span></h1>
+            <p class="hero-subtitle">
+                Explore curated career guidance videos on full-stack development, cloud architecture, AI, and interview prep.
+            </p>
+        </section>
+
+        <!-- Search Bar -->
+        <section class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search career roadmaps, skills, or topics...">
+        </section>
+
+        <!-- Course Cards Grid -->
+        <section>
+            <div id="coursesGrid" class="courses-grid">
+                <!-- Injected dynamically from Cloudflare D1 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Video Player Modal Overlay -->
+    <div id="playerModal" class="modal-overlay">
+        <div class="player-modal">
+            <div class="player-main">
+                <div class="player-header">
+                    <div id="modalCourseTitle" class="player-course-title">Video Title</div>
+                    <button id="closeModalBtn" class="close-modal-btn" title="Close modal">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Video Container -->
+                <div id="videoContainer" class="video-container-wrapper">
+                    <div id="pipTitleBar" class="pip-title-bar" style="display: none;">
+                        <span><i class="fa-solid fa-tv"></i> Picture-in-Picture Mini Player</span>
+                        <button id="exitPipBtn" class="pip-close-btn">✕</button>
+                    </div>
+
+                    <!-- Cropped Frame Wrapper -->
+                    <div class="video-wrapper" id="videoWrapper">
+                        <div id="ytPlayerMount"></div>
+                        
+                        <div id="bigCenterPlayBtn" class="big-center-play-btn">
+                            <i id="bigCenterPlayIcon" class="fa-solid fa-play"></i>
+                        </div>
+
+                        <div id="videoClickOverlay" class="video-click-overlay"></div>
+                    </div>
+
+                    <!-- Modern Video Controls Bar -->
+                    <div id="customVideoControlsBar" class="custom-video-controls-bar">
+                        <div id="customScrubContainer" class="custom-scrub-container">
+                            <input type="range" id="customScrubSlider" min="0" max="100" value="0" step="0.1" class="custom-scrub-slider">
+                        </div>
+
+                        <div class="controls-row">
+                            <div class="controls-left-group">
+                                <button id="customPlayPauseBtn" class="ctrl-btn" title="Play / Pause">
+                                    <i id="customPlayIcon" class="fa-solid fa-play"></i>
+                                </button>
+
+                                <div class="volume-group">
+                                    <button id="customMuteBtn" class="ctrl-btn" title="Mute / Unmute">
+                                        <i id="customMuteIcon" class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                    <input type="range" id="customVolumeSlider" min="0" max="100" step="1" value="100" class="volume-slider">
+                                </div>
+
+                                <button id="customRewind10Btn" class="ctrl-btn-text" title="Rewind 10s">
+                                    <i class="fa-solid fa-rotate-left"></i> 10s
+                                </button>
+                                <span id="customTimeDisplay" class="custom-time-display">0:00 / 0:00</span>
+                                <button id="customForward10Btn" class="ctrl-btn-text" title="Forward 10s">
+                                    10s <i class="fa-solid fa-rotate-right"></i>
+                                </button>
+                            </div>
+
+                            <div class="controls-right-group">
+                                <div class="speed-menu-container">
+                                    <button id="speedMenuBtn" class="speed-btn" title="Speed">1x</button>
+                                    <div id="speedMenuDropdown" class="speed-menu-dropdown" style="display: none;">
+                                        <div class="speed-option" data-speed="0.75">0.75x</div>
+                                        <div class="speed-option active" data-speed="1">1x (Normal)</div>
+                                        <div class="speed-option" data-speed="1.25">1.25x</div>
+                                        <div class="speed-option" data-speed="1.5">1.5x</div>
+                                        <div class="speed-option" data-speed="2">2x</div>
+                                    </div>
+                                </div>
+
+                                <button id="pipBtn" class="ctrl-btn" title="Picture-in-Picture">
+                                    <i class="fa-solid fa-clone"></i>
+                                </button>
+                                <button id="fullscreenBtn" class="ctrl-btn" title="Fullscreen">
+                                    <i class="fa-solid fa-expand"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pipPlaceholderCard" class="pip-placeholder-card" style="display: none;">
+                    <h3>Playing in Mini-Player</h3>
+                    <p style="font-size: 0.85rem; margin-top: 4px;">Video is docked to the bottom corner of your screen.</p>
+                    <button id="pipReturnBtn" class="btn-ret-pip">Return to Video</button>
+                </div>
+
+                <!-- Video Meta & Reactions -->
+                <div class="video-action-bar">
+                    <div class="video-meta-info">
+                        <h2 id="modalLessonTitle" class="video-headline">Video Title</h2>
+                        <span id="modalVideoCategory" class="video-badge-pill">Category</span>
+                        <p id="modalLessonDesc" class="video-description-text"></p>
+                    </div>
+
+                    <!-- YouTube Reaction Pill -->
+                    <div class="yt-reaction-pill">
+                        <button id="likeBtn" class="reaction-btn" title="Like video">
+                            <i class="fa-regular fa-thumbs-up"></i> <span id="likeCount">0</span>
+                        </button>
+                        <div class="reaction-divider"></div>
+                        <button id="dislikeBtn" class="reaction-btn" title="Dislike video">
+                            <i class="fa-regular fa-thumbs-down"></i> <span id="dislikeCount">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="comments-container">
+                    <h3 class="comments-heading">
+                        <i class="fa-regular fa-comments"></i> Questions & Comments
+                    </h3>
+                    <div class="comment-input-box">
+                        <input type="text" id="commentUserName" class="comment-user-input" placeholder="Your name">
+                        <input type="text" id="commentTextInput" class="comment-text-input" placeholder="Ask a question or leave feedback...">
+                        <button id="submitCommentBtn" class="comment-submit-btn">Post</button>
+                    </div>
+                    <div id="commentsList" class="comments-list"></div>
+                </div>
+            </div>
+
+            <!-- Playlist Sidebar -->
+            <div class="player-sidebar">
+                <div class="sidebar-head">
+                    <div class="sidebar-title">All Guidance Videos</div>
+                    <div id="sidebarTotalCount" class="sidebar-counter">0 Videos Available</div>
+                </div>
+                <ul id="lessonsList" class="lessons-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        const API_BASE = "https://career-guidance-api.useasonline.workers.dev";
+
+        let ytPlayer = null;
+        let allVideos = [];
+        let currentVideo = null;
+        let updateTimer = null;
+
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('ytPlayerMount', {
+                height: '100%',
+                width: '100%',
+                playerVars: { 
+                    'autoplay': 0, 
+                    'controls': 0,
+                    'rel': 0,
+                    'modestbranding': 1,
+                    'disablekb': 1,
+                    'iv_load_policy': 3,
+                    'fs': 0,
+                    'playsinline': 1,
+                    'cc_load_policy': 0 // Default captions off
+                },
+                events: {
+                    'onReady': setupCustomControls,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            const playIcon = document.getElementById("customPlayIcon");
+            const centerPlay = document.getElementById("bigCenterPlayBtn");
+
+            if (event.data === YT.PlayerState.PLAYING) {
+                // Ensure captions are explicitly disabled
+                if (ytPlayer && typeof ytPlayer.unloadModule === 'function') {
+                    ytPlayer.unloadModule("captions");
+                }
+                playIcon.className = "fa-solid fa-pause";
+                centerPlay.style.display = "none";
+                startProgressTracking();
+            } else {
+                playIcon.className = "fa-solid fa-play";
+                clearInterval(updateTimer);
+                if (event.data === YT.PlayerState.PAUSED) {
+                    centerPlay.style.display = "flex";
+                }
+            }
+        }
+
+        function startProgressTracking() {
+            clearInterval(updateTimer);
+            updateTimer = setInterval(() => {
+                if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+                const cur = ytPlayer.getCurrentTime();
+                const dur = ytPlayer.getDuration();
+                if (dur > 0) {
+                    const slider = document.getElementById("customScrubSlider");
+                    const pct = (cur / dur) * 100;
+                    slider.value = pct;
+                    updateScrubBackground(slider, pct);
+                    document.getElementById("customTimeDisplay").innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
+                }
+            }, 500);
+        }
+
+        function updateScrubBackground(slider, pct) {
+            slider.style.background = `linear-gradient(to right, var(--primary-purple) 0%, var(--primary-purple) ${pct}%, rgba(255, 255, 255, 0.15) ${pct}%, rgba(255, 255, 255, 0.15) 100%)`;
+        }
+
+        function formatTime(s) {
+            const mins = Math.floor(s / 60);
+            const secs = Math.floor(s % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function setupCustomControls() {
+            const togglePlay = () => {
+                if (!ytPlayer) return;
+                ytPlayer.getPlayerState() === YT.PlayerState.PLAYING ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+            };
+            document.getElementById("customPlayPauseBtn").onclick = togglePlay;
+            document.getElementById("videoClickOverlay").onclick = togglePlay;
+
+            const scrub = document.getElementById("customScrubSlider");
+            scrub.oninput = (e) => {
+                if (!ytPlayer || !ytPlayer.getDuration) return;
+                const pct = e.target.value;
+                updateScrubBackground(scrub, pct);
+                const seekTo = (pct / 100) * ytPlayer.getDuration();
+                ytPlayer.seekTo(seekTo, true);
+            };
+
+            document.getElementById("customRewind10Btn").onclick = () => {
+                if (ytPlayer) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 10), true);
+            };
+            document.getElementById("customForward10Btn").onclick = () => {
+                if (ytPlayer) ytPlayer.seekTo(Math.min(ytPlayer.getDuration(), ytPlayer.getCurrentTime() + 10), true);
+            };
+
+            const volSlider = document.getElementById("customVolumeSlider");
+            volSlider.oninput = (e) => {
+                if (!ytPlayer) return;
+                ytPlayer.setVolume(e.target.value);
+                e.target.value == 0 ? ytPlayer.mute() : ytPlayer.unMute();
+            };
+
+            document.getElementById("customMuteBtn").onclick = () => {
+                if (!ytPlayer) return;
+                if (ytPlayer.isMuted()) {
+                    ytPlayer.unMute();
+                    volSlider.value = ytPlayer.getVolume();
+                    document.getElementById("customMuteIcon").className = "fa-solid fa-volume-high";
+                } else {
+                    ytPlayer.mute();
+                    volSlider.value = 0;
+                    document.getElementById("customMuteIcon").className = "fa-solid fa-volume-xmark";
+                }
+            };
+
+            const speedBtn = document.getElementById("speedMenuBtn");
+            const speedDropdown = document.getElementById("speedMenuDropdown");
+            speedBtn.onclick = () => {
+                speedDropdown.style.display = speedDropdown.style.display === "none" ? "block" : "none";
+            };
+
+            document.querySelectorAll(".speed-option").forEach(opt => {
+                opt.onclick = () => {
+                    const spd = parseFloat(opt.dataset.speed);
+                    if (ytPlayer) ytPlayer.setPlaybackRate(spd);
+                    speedBtn.innerText = opt.innerText.split(" ")[0];
+                    document.querySelectorAll(".speed-option").forEach(o => o.classList.remove("active"));
+                    opt.classList.add("active");
+                    speedDropdown.style.display = "none";
+                };
+            });
+
+            const container = document.getElementById("videoContainer");
+            const pipTitle = document.getElementById("pipTitleBar");
+            const pipPlace = document.getElementById("pipPlaceholderCard");
+
+            document.getElementById("pipBtn").onclick = () => {
+                container.classList.add("pip-floating");
+                pipTitle.style.display = "flex";
+                pipPlace.style.display = "block";
+            };
+
+            const exitPip = () => {
+                container.classList.remove("pip-floating");
+                pipTitle.style.display = "none";
+                pipPlace.style.display = "none";
+            };
+            document.getElementById("exitPipBtn").onclick = exitPip;
+            document.getElementById("pipReturnBtn").onclick = exitPip;
+
+            document.getElementById("fullscreenBtn").onclick = () => {
+                const wrap = document.getElementById("videoWrapper");
+                if (!document.fullscreenElement) {
+                    wrap.requestFullscreen().catch(err => alert(err.message));
+                } else {
+                    document.exitFullscreen();
+                }
+            };
+        }
+
+        async function loadVideos() {
+            try {
+                const res = await fetch(`${API_BASE}/api/videos`);
+                allVideos = await res.json();
+                renderGrid(allVideos);
+                renderSidebar(allVideos);
+            } catch (err) {
+                console.error("Cloudflare Worker fetch error:", err);
+            }
+        }
+
+        function renderGrid(videos) {
+            const grid = document.getElementById("coursesGrid");
+            grid.innerHTML = "";
+            videos.forEach(v => {
+                const card = document.createElement("div");
+                card.className = "course-card";
+                card.innerHTML = `
+                    <img src="https://img.youtube.com/vi/${v.youtube_id}/hqdefault.jpg" alt="${v.title}">
+                    <div class="card-content">
+                        <span class="card-category">${v.category}</span>
+                        <h3 class="card-title">${v.title}</h3>
+                    </div>
+                `;
+                card.onclick = () => openVideo(v);
+                grid.appendChild(card);
+            });
+        }
+
+        function renderSidebar(videos) {
+            const list = document.getElementById("lessonsList");
+            document.getElementById("sidebarTotalCount").innerText = `${videos.length} Videos Available`;
+            list.innerHTML = "";
+            videos.forEach(v => {
+                const li = document.createElement("li");
+                li.className = "lesson-item";
+                li.id = `sidebar_item_${v.id}`;
+                li.innerHTML = `
+                    <img class="lesson-thumb" src="https://img.youtube.com/vi/${v.youtube_id}/mqdefault.jpg">
+                    <div>
+                        <div class="lesson-item-title">${v.title}</div>
+                        <span class="lesson-item-cat">${v.category}</span>
+                    </div>
+                `;
+                li.onclick = () => openVideo(v);
+                list.appendChild(li);
+            });
+        }
+
+        function openVideo(video) {
+            currentVideo = video;
+            document.getElementById("modalCourseTitle").innerText = video.title;
+            document.getElementById("modalLessonTitle").innerText = video.title;
+            document.getElementById("modalVideoCategory").innerText = video.category;
+            document.getElementById("modalLessonDesc").innerText = video.description || "";
+            document.getElementById("likeCount").innerText = video.likes || 0;
+            document.getElementById("dislikeCount").innerText = video.dislikes || 0;
+
+            document.querySelectorAll(".lesson-item").forEach(el => el.classList.remove("active"));
+            const activeItem = document.getElementById(`sidebar_item_${video.id}`);
+            if (activeItem) activeItem.classList.add("active");
+
+            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+                ytPlayer.loadVideoById({
+                    videoId: video.youtube_id,
+                    suggestedQuality: 'hd1080'
+                });
+                // Turn off captions explicitly
+                if (typeof ytPlayer.unloadModule === 'function') {
+                    ytPlayer.unloadModule("captions");
+                }
+            }
+
+            document.getElementById("playerModal").style.display = "flex";
+            loadComments(video.id);
+        }
+
+        document.getElementById("closeModalBtn").onclick = () => {
+            document.getElementById("playerModal").style.display = "none";
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+                ytPlayer.stopVideo();
+            }
+        };
+
+        // Likes / Dislikes
+        document.getElementById("likeBtn").onclick = () => sendReaction("like");
+        document.getElementById("dislikeBtn").onclick = () => sendReaction("dislike");
+
+        async function sendReaction(type) {
+            if (!currentVideo) return;
+            const res = await fetch(`${API_BASE}/api/react`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ video_id: currentVideo.id, action_type: type })
+            });
+            const data = await res.json();
+            if (data.counts) {
+                document.getElementById("likeCount").innerText = data.counts.likes || 0;
+                document.getElementById("dislikeCount").innerText = data.counts.dislikes || 0;
+            }
+        }
+
+        // Comments System
+        async function loadComments(videoId) {
+            const list = document.getElementById("commentsList");
+            list.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">Loading comments...</p>`;
+            const res = await fetch(`${API_BASE}/api/comments?videoId=${videoId}`);
+            const comments = await res.json();
+
+            list.innerHTML = "";
+            if (!comments.length) {
+                list.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">No comments yet. Start the conversation!</p>`;
+                return;
+            }
+
+            comments.forEach(c => {
+                const card = document.createElement("div");
+                card.className = "comment-card";
+                card.innerHTML = `
+                    <div class="comment-card-author">${c.user_name}</div>
+                    <div class="comment-card-body">${c.comment_text}</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        document.getElementById("submitCommentBtn").onclick = async () => {
+            const nameInput = document.getElementById("commentUserName");
+            const textInput = document.getElementById("commentTextInput");
+            const user = nameInput.value.trim() || "Student";
+            const text = textInput.value.trim();
+            if (!text || !currentVideo) return;
+
+            await fetch(`${API_BASE}/api/comments`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ video_id: currentVideo.id, user_name: user, comment_text: text })
+            });
+
+            textInput.value = "";
+            loadComments(currentVideo.id);
+        };
+
+        // Real-time search filter
+        document.getElementById("searchInput").oninput = (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = allVideos.filter(v => 
+                v.title.toLowerCase().includes(val) || 
+                v.category.toLowerCase().includes(val)
+            );
+            renderGrid(filtered);
+        };
+
+        window.onload = loadVideos;
+    </script>
+</body>
+</html>
