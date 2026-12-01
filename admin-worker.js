@@ -1,12 +1,13 @@
 // ADD THIS to your existing Cloudflare Worker (do not delete your current code).
 // Assumes: D1 binding is env.DB, table is "videos".
-// Secrets: ADMIN_KEY (required), YT_API_KEY (needed for the channel logo)
+// No password: anyone who knows this address can add or edit videos.
+// Secret: YT_API_KEY (needed for the channel logo)
 // Replaces the earlier version of this code. New columns are created automatically.
 
 const ADMIN_CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization"
+  "Access-Control-Allow-Headers": "Content-Type"
 };
 
 const reply = (body, status = 200) =>
@@ -61,10 +62,6 @@ async function handleAdmin(request, env) {
   if (new URL(request.url).pathname !== "/api/admin/videos") return null;
   if (request.method === "OPTIONS") return new Response(null, { headers: ADMIN_CORS });
   if (request.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-
-  if (!env.ADMIN_KEY || request.headers.get("Authorization") !== `Bearer ${env.ADMIN_KEY}`) {
-    return reply({ error: "Wrong admin password" }, 401);
-  }
 
   try {
     const data = await request.json();
