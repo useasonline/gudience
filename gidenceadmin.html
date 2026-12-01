@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin - Add Videos</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: #F8F8FC; color: #0F172A; padding: 2rem 1rem; }
+  form { max-width: 520px; margin: 0 auto; background: #fff; border: 1px solid #E2E8F0; border-radius: 18px; padding: 1.5rem; box-shadow: 0 4px 20px -2px rgba(30,27,75,.08); }
+  h1 { color: #1E1B4B; font-size: 1.4rem; margin-bottom: .5rem; }
+  label { display: block; font-size: .85rem; font-weight: 700; margin: 1rem 0 .35rem; }
+  input, textarea { width: 100%; padding: 11px 13px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: .95rem; background: #F8F8FC; }
+  input:focus, textarea:focus { outline: none; border-color: #4F35DF; background: #fff; }
+  button { width: 100%; margin-top: 1.25rem; padding: 12px; border: 0; border-radius: 8px; background: #4F35DF; color: #fff; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  #preview { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; margin-top: .75rem; display: none; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .row button, #addPart, #newBtn { margin-top: 0; width: auto; padding: 9px 14px; background: #F0EFFE; color: #4F35DF; }
+  #list { max-width: 520px; margin: 1.5rem auto 0; }
+  #list button { background: #fff; color: #0F172A; border: 1px solid #E2E8F0; text-align: left; margin-top: .5rem; }
+  #status { margin-top: 1rem; text-align: center; font-size: .9rem; font-weight: 600; }
+</style>
+</head>
+<body>
+<form id="videoForm">
+  <h1 id="heading">Add a New Video</h1>
+  <label for="adminKey">Admin password</label>
+  <input type="password" id="adminKey" required autocomplete="current-password">
+  <label for="title">Video title</label>
+  <input id="title" required>
+  <label for="category">Category</label>
+  <input id="category" required>
+  <label for="youtube">YouTube link or video ID</label>
+  <input id="youtube" required placeholder="https://youtu.be/...">
+  <label for="thumb">Thumbnail image link (optional)</label>
+  <input type="url" id="thumb" placeholder="https://.../image.jpg">
+  <img id="preview" alt="Thumbnail preview">
+  <label for="description">Description (optional)</label>
+  <textarea id="description" rows="3"></textarea>
+  <label for="start">Start video from (min:sec)</label>
+  <input id="start" placeholder="0:30">
+  <label>Parts to skip (from – to)</label>
+  <div id="parts"></div>
+  <button type="button" id="addPart">+ Add part to skip</button>
+  <button id="addBtn">Add Video</button>
+  <button type="button" id="newBtn" hidden>Cancel editing</button>
+  <p id="status" role="status"></p>
+</form>
+<div id="list"><h2>Your videos (tap to edit)</h2></div>
+<script>
+  const API_BASE = "https://career-guidance-api.useasonline.workers.dev";
+  const $ = id => document.getElementById(id);
+
+  function getYouTubeId(value) {
+    const text = value.trim();
+    const m = text.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+    const id = m ? m[1] : text;
+    return /^[\w-]{11}$/.test(id) ? id : "";
+  }
+
+  function showPreview() {
+    const id = getYouTubeId($("youtube").value);
+    const url = $("thumb").value.trim() || (id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "");
+    $("preview").style.display = url ? "block" : "none";
+    if (url) $("preview").src = url;
+  }
+  $("youtube").oninput = $("thumb").oninput = showPreview;
+  $("preview").onerror = () => {
+    $("preview").style.display = "none";
+    $("status").textContent = "That image link does not load.";
+  };
+  $("preview").onload = () => { $("status").textContent = ""; };
+
+  let editingId = null;
+
+  // "1:30" -> 90, "1:02:03" -> 3723, "45" -> 45, empty -> 0
+  function toSeconds(text) {
+    const t = text.trim();
+    if (!t) return 0;
+    if (!/^\d+(:[0-5]?\d){0,2}$/.test(t)) throw new Error(`"${t}" is not a valid time. Use min:sec, like 1:30`);
+    return t.split(":").reduce((total, n) => total * 60 + Number(n), 0);
+  }
+  const toClock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  function addPart(from = "", to = "") {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = '<input class="from" placeholder="From 1:00"><input class="to" placeholder="To 1:20"><button type="button">✕</button>';
+    row.querySelector(".from").value = from;
+    row.querySelector(".to").value = to;
+    row.querySelector("button").onclick = () => row.remove();
+    $("parts").appendChild(row);
+  }
+  $("addPart").onclick = () => addPart();
+
+  function readParts() {
+    return [...document.querySelectorAll("#parts .row")]
+      .map(row => [row.querySelector(".from").value, row.querySelector(".to").value])
+      .filter(([a, b]) => a.trim() || b.trim())
+      .map(([a, b]) => {
+        const part = [toSeconds(a), toSeconds(b)];
+        if (!b.trim() || part[1] <= part[0]) throw new Error("Each skip part needs a 'To' time after its 'From' time");
+        return part;
+      });
+  }
+
+  function clearForm() {
+    const key = $("adminKey").value;
+    $("videoForm").reset();
+    $("adminKey").value = key;
+    $("parts").innerHTML = "";
+    $("preview").style.display = "none";
+    editingId = null;
+    $("heading").textContent = "Add a New Video";
+    $("addBtn").textContent = "Add Video";
+    $("newBtn").hidden = true;
+  }
+  $("newBtn").onclick = () => { clearForm(); $("status").textContent = ""; };
+
+  function editVideo(v) {
+    clearForm();
+    editingId = v.id;
+    $("title").value = v.title || "";
+    $("category").value = v.category || "";
+    $("description").value = v.description || "";
+    $("youtube").value = v.youtube_id || "";
+    $("thumb").value = v.thumbnail_url || "";
+    $("start").value = v.start_time ? toClock(v.start_time) : "";
+    try { JSON.parse(v.skips || "[]").forEach(p => addPart(toClock(p[0]), toClock(p[1]))); } catch (e) {}
+    $("heading").textContent = "Edit Video";
+    $("addBtn").textContent = "Save Changes";
+    $("newBtn").hidden = false;
+    $("status").textContent = "";
+    showPreview();
+    window.scrollTo(0, 0);
+  }
+
+  async function loadList() {
+    try {
+      const videos = await (await fetch(`${API_BASE}/api/videos`)).json();
+      $("list").querySelectorAll("button").forEach(b => b.remove());
+      videos.forEach(v => {
+        const b = document.createElement("button");
+        b.textContent = v.title;
+        b.onclick = () => editVideo(v);
+        $("list").appendChild(b);
+      });
+    } catch (e) { console.error(e); }
+  }
+  loadList();
+
+  $("videoForm").onsubmit = async e => {
+    e.preventDefault();
+    const id = getYouTubeId($("youtube").value);
+    if (!id) { $("status").textContent = "Enter a valid YouTube link."; return; }
+
+    let start, skips;
+    try { start = toSeconds($("start").value); skips = readParts(); }
+    catch (err) { $("status").textContent = err.message; return; }
+
+    $("addBtn").disabled = true;
+    $("status").textContent = "Saving...";
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/videos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${$("adminKey").value}` },
+        body: JSON.stringify({
+          title: $("title").value,
+          category: $("category").value,
+          description: $("description").value,
+          youtube_id: id,
+          thumbnail_url: $("thumb").value,
+          id: editingId,
+          start_time: start,
+          skips: skips
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not save");
+      clearForm();
+      loadList();
+      $("status").textContent = "Saved ✔";
+    } catch (err) {
+      $("status").textContent = "Error: " + err.message;
+    } finally {
+      $("addBtn").disabled = false;
+    }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Career Guidance - Video Portal</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Primary & Brand */
+            --primary-violet: #4F35DF;
+            --primary-purple: #6B3CE9;
+            --primary-dark-navy: #1E1B4B;
+
+            /* Backgrounds & Neutrals */
+            --bg-page: #F8F8FC;
+            --bg-canvas-soft: #F0EFFE;
+            --surface-card: #FFFFFF;
+            --border-light: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-muted: #64748B;
+
+            /* Accents & Badges */
+            --accent-green-mint: #22C55E;
+            --accent-red-coral: #FF4D4D;
+            --accent-purple: #9333EA;
+
+            /* Translucent Overlays */
+            --overlay-light: rgba(255, 255, 255, 0.2);
+
+            /* Radius & Layout */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-full: 9999px;
+            --shadow-subtle: 0 4px 20px -2px rgba(30, 27, 75, 0.08);
+            --shadow-elevated: 0 12px 32px -4px rgba(30, 27, 75, 0.14);
+            --transition: 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin: 0.5rem 0 2rem 0;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            background: var(--bg-canvas-soft);
+            border: 1px solid rgba(79, 53, 223, 0.2);
+            color: var(--primary-violet);
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .hero-title {
+            font-size: clamp(1.75rem, 4.5vw, 2.7rem);
+            font-weight: 800;
+            line-height: 1.18;
+            color: var(--primary-dark-navy);
+            letter-spacing: -0.03em;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, var(--primary-violet), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Search Box */
+        .search-box {
+            max-width: 540px;
+            margin: 0 auto 2.25rem auto;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 20px 13px 46px;
+            border-radius: var(--radius-full);
+            background: var(--surface-card);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            outline: none;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-subtle);
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-violet);
+            box-shadow: 0 0 0 3px rgba(79, 53, 223, 0.12);
+        }
+
+        /* Course Cards Grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+            gap: 1.5rem;
+        }
+
+        .course-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-subtle);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-elevated);
+            border-color: rgba(79, 53, 223, 0.3);
+        }
+
+        .course-card img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            display: block;
+            background: var(--bg-canvas-soft);
+        }
+
+        .card-content {
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-category {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--primary-violet);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--bg-canvas-soft);
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            width: fit-content;
+        }
+
+        .card-title {
+            font-size: 1.02rem;
+            margin-top: 8px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--text-primary);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 27, 75, 0.65);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .player-modal {
+            background: var(--surface-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 1160px;
+            max-height: 94vh;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            overflow: hidden;
+            box-shadow: var(--shadow-elevated);
+        }
+
+        .player-main {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            max-height: 94vh;
+            background: var(--surface-card);
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1.2rem;
+            border-bottom: 1px solid var(--border-light);
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .player-course-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--primary-dark-navy);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .close-modal-btn {
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-full);
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal-btn:hover {
+            color: var(--accent-red-coral);
+            border-color: var(--accent-red-coral);
+        }
+
+        /* Video Container Cropping (Hides Native Top/Bottom YouTube Bars) */
+        .video-container-wrapper {
+            background: #000000;
+            position: relative;
+            width: 100%;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            background: #000000;
+            overflow: hidden;
+        }
+
+        .video-wrapper iframe, #ytPlayerMount {
+            position: absolute;
+            top: -65px;
+            left: 0;
+            width: 100%;
+            height: calc(100% + 130px);
+            border: 0;
+        }
+
+        /* Native & CSS Fallback Fullscreen Styles */
+        .video-container-wrapper:fullscreen,
+        .video-container-wrapper:-webkit-full-screen,
+        .video-container-wrapper.pseudo-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            z-index: 999999 !important;
+            background: #000000 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+
+        .video-container-wrapper:fullscreen .video-wrapper,
+        .video-container-wrapper:-webkit-full-screen .video-wrapper,
+        .video-container-wrapper.pseudo-fullscreen .video-wrapper {
+            flex: 1;
+            padding-bottom: 0;
+            height: 100%;
+            width: 100%;
+        }
+
+        .video-click-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        /* Until the video starts, let taps reach YouTube's own play button */
+        .video-wrapper:not(.started) .video-click-overlay {
+            pointer-events: none;
+        }
+
+        .video-error-box {
+            position: absolute;
+            inset: 0;
+            z-index: 18;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 1rem;
+            text-align: center;
+            background: #000000;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        .video-error-box a {
+            color: #a78bfa;
+            font-weight: 700;
+        }
+
+        .big-center-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(135deg, var(--primary-violet), var(--primary-purple));
+            border-radius: var(--radius-full);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.5rem;
+            z-index: 15;
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgba(79, 53, 223, 0.4);
+        }
+
+        /* Modernized Custom Controls Bar */
+        .custom-video-controls-bar {
+            background: linear-gradient(180deg, #18153d 0%, #100d2b 100%);
+            padding: 0.65rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid var(--border-light);
+            z-index: 20;
+        }
+
+        /* Upgraded Scrub / Timeline Slider */
+        .custom-scrub-container {
+            position: relative;
+            width: 100%;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .custom-scrub-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            height: 5px;
+            border-radius: var(--radius-full);
+            outline: none;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+
+        .custom-scrub-container:hover .custom-scrub-slider {
+            height: 7px;
+        }
+
+        .custom-scrub-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: var(--radius-full);
+            background: #ffffff;
+            border: 3px solid var(--primary-purple);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(107, 60, 233, 0.9);
+            transition: transform 0.15s ease;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .controls-left-group, .controls-right-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ctrl-btn, .ctrl-btn-text, .speed-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.92rem;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .ctrl-btn:hover, .ctrl-btn-text:hover, .speed-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .custom-time-display {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .volume-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .volume-slider {
+            width: 65px;
+            height: 4px;
+            accent-color: var(--primary-purple);
+            cursor: pointer;
+        }
+
+        .speed-menu-container {
+            position: relative;
+        }
+
+        .speed-btn {
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 5px 9px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+        }
+
+        .speed-menu-dropdown {
+            position: absolute;
+            bottom: 125%;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            z-index: 35;
+            box-shadow: var(--shadow-elevated);
+            min-width: 115px;
+        }
+
+        .speed-option {
+            padding: 9px 14px;
+            font-size: 0.82rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .speed-option:hover, .speed-option.active {
+            background: var(--bg-canvas-soft);
+            color: var(--primary-violet);
+        }
+
+        /* PiP Mini Player Styling */
+        .video-container-wrapper.pip-floating {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 340px;
+            z-index: 99999;
+            box-shadow: var(--shadow-elevated);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 2px solid var(--primary-violet);
+        }
+
+        .pip-title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-dark-navy);
+            color: #ffffff;
+            font-size: 0.78rem;
+            padding: 6px 12px;
+            font-weight: 700;
+        }
+
+        .pip-close-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .pip-placeholder-card {
+            padding: 2.5rem 1.25rem;
+            text-align: center;
+            background: var(--bg-canvas-soft);
+            color: var(--text-muted);
+        }
+
+        /* Video Action Bar */
+        .video-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-light);
+            gap: 1rem;
+            background: var(--surface-card);
+        }
+
+        .video-meta-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .channel-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .channel-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+        }
+
+        .channel-name {
+            display: block;
+            font-weight: 800;
+            font-size: 0.92rem;
+        }
+
+        .channel-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .video-headline {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-dark-navy);
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+        }
+
+        .video-badge-pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--bg-canvas-soft);
+            color: var(--primary-violet);
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            margin-bottom: 8px;
+            border: 1px solid rgba(79, 53, 223, 0.15);
+        }
+
+        .video-description-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        /* YouTube Reaction Pill */
+        .yt-reaction-pill {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-canvas-soft);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .reaction-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            transition: var(--transition);
+        }
+
+        .reaction-btn:hover {
+            background: rgba(79, 53, 223, 0.08);
+            color: var(--primary-violet);
+        }
+
+        .reaction-divider {
+            width: 1px;
+            height: 18px;
+            background: var(--border-light);
+        }
+
+        /* Comments Container */
+        .comments-container {
+            padding: 1.25rem;
+            background: var(--surface-card);
+        }
+
+        .comments-heading {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--primary-dark-navy);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-input-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .comment-user-input, .comment-text-input {
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .comment-user-input:focus, .comment-text-input:focus {
+            border-color: var(--primary-violet);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(79, 53, 223, 0.1);
+        }
+
+        .comment-user-input {
+            width: 150px;
+        }
+
+        .comment-text-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .comment-submit-btn {
+            background: var(--primary-violet);
+            border: none;
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .comment-submit-btn:hover {
+            background: var(--primary-purple);
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .comment-card {
+            background: var(--bg-page);
+            border: 1px solid var(--border-light);
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+        }
+
+        .comment-card-author {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--primary-violet);
+            margin-bottom: 3px;
+        }
+
+        .comment-card-body {
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            line-height: 1.45;
+            word-wrap: break-word;
+        }
+
+        /* Playlist Sidebar */
+        .player-sidebar {
+            background: var(--bg-canvas-soft);
+            border-left: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .sidebar-head {
+            padding: 1rem 1.1rem;
+            border-bottom: 1px solid var(--border-light);
+            background: #ffffff;
+        }
+
+        .sidebar-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary-dark-navy);
+        }
+
+        .sidebar-counter {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .lessons-list {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .lesson-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: background 0.2s ease;
+            background: transparent;
+        }
+
+        .lesson-item:hover {
+            background: #ffffff;
+        }
+
+        .lesson-item.active {
+            background: #ffffff;
+            border-left: 4px solid var(--primary-violet);
+        }
+
+        .lesson-thumb {
+            width: 88px;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            background: var(--border-light);
+            flex-shrink: 0;
+        }
+
+        .lesson-item-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            line-height: 1.35;
+            color: var(--text-primary);
+        }
+
+        .lesson-item-cat {
+            font-size: 0.72rem;
+            color: var(--primary-violet);
+            font-weight: 600;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .btn-ret-pip {
+            margin-top: 12px;
+            background: var(--primary-violet);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Tablet & Mobile Responsive Breakpoints */
+        @media (max-width: 920px) {
+            .modal-overlay {
+                padding: 0;
+            }
+            .player-modal {
+                display: flex;
+                flex-direction: column;
+                max-width: 100%;
+                height: 100vh;
+                height: 100dvh;
+                max-height: 100dvh;
+                border-radius: 0;
+                border: none;
+                overflow-y: auto;
+            }
+            .player-main {
+                overflow-y: visible;
+                max-height: none;
+                flex-shrink: 0;
+            }
+            .player-sidebar {
+                height: auto;
+                overflow: visible;
+                border-left: none;
+                border-top: 1px solid var(--border-light);
+                flex-shrink: 0;
+            }
+            .lessons-list {
+                overflow-y: visible;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+            .search-box {
+                margin-bottom: 1.75rem;
+            }
+
+            /* Compact Mobile Video Controls */
+            .custom-video-controls-bar {
+                padding: 0.55rem 0.65rem;
+                gap: 6px;
+            }
+            .controls-left-group, .controls-right-group {
+                gap: 4px;
+            }
+            .volume-slider {
+                display: none;
+            }
+            .ctrl-btn, .ctrl-btn-text {
+                padding: 5px 6px;
+                font-size: 0.82rem;
+            }
+            .skip-label {
+                display: none;
+            }
+            .custom-time-display {
+                font-size: 0.72rem;
+            }
+            .speed-btn {
+                font-size: 0.75rem;
+                padding: 4px 7px;
+            }
+
+            /* Stacked Meta & Comments on Mobile */
+            .video-action-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1rem;
+                gap: 0.85rem;
+            }
+            .video-headline {
+                font-size: 1.12rem;
+            }
+            .comments-container {
+                padding: 1rem;
+            }
+            .comment-user-input, .comment-text-input {
+                width: 100%;
+                min-width: 0;
+            }
+            .comment-submit-btn {
+                width: 100%;
+            }
+            .comments-list {
+                max-height: none;
+            }
+
+            /* Mobile PiP Sizing */
+            .video-container-wrapper.pip-floating {
+                width: calc(100vw - 24px);
+                max-width: 310px;
+                bottom: 12px;
+                right: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        <section class="hero">
+            <div class="hero-badge">
+                <i class="fa-solid fa-sparkles"></i> 100% Free Video Roadmaps
+            </div>
+            <h1 class="hero-title">Learn New Things With <br><span>Career Guidance</span></h1>
+        </section>
+
+        <!-- Search Bar -->
+        <section class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search career roadmaps, skills, or topics...">
+        </section>
+
+        <!-- Course Cards Grid -->
+        <section>
+            <div id="coursesGrid" class="courses-grid">
+                <!-- Injected dynamically from Cloudflare D1 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Video Player Modal Overlay -->
+    <div id="playerModal" class="modal-overlay">
+        <div class="player-modal">
+            <div class="player-main">
+                <div class="player-header">
+                    <div id="modalCourseTitle" class="player-course-title">Video Title</div>
+                    <button id="closeModalBtn" class="close-modal-btn" title="Close modal">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Video Container -->
+                <div id="videoContainer" class="video-container-wrapper">
+                    <div id="pipTitleBar" class="pip-title-bar" style="display: none;">
+                        <span><i class="fa-solid fa-tv"></i> Mini Player</span>
+                        <button id="exitPipBtn" class="pip-close-btn">✕</button>
+                    </div>
+
+                    <!-- Cropped Frame Wrapper -->
+                    <div class="video-wrapper" id="videoWrapper">
+                        <div id="ytPlayerMount"></div>
+                        
+                        <div id="bigCenterPlayBtn" class="big-center-play-btn">
+                            <i id="bigCenterPlayIcon" class="fa-solid fa-play"></i>
+                        </div>
+
+                        <div id="videoClickOverlay" class="video-click-overlay"></div>
+
+                        <div id="videoErrorBox" class="video-error-box">
+                            <span id="videoErrorText"></span>
+                            <a id="videoErrorLink" href="#" target="_blank" rel="noopener">Watch on YouTube</a>
+                        </div>
+                    </div>
+
+                    <!-- Modern Video Controls Bar -->
+                    <div id="customVideoControlsBar" class="custom-video-controls-bar">
+                        <div id="customScrubContainer" class="custom-scrub-container">
+                            <input type="range" id="customScrubSlider" min="0" max="100" value="0" step="0.1" class="custom-scrub-slider">
+                        </div>
+
+                        <div class="controls-row">
+                            <div class="controls-left-group">
+                                <button id="customPlayPauseBtn" class="ctrl-btn" title="Play / Pause">
+                                    <i id="customPlayIcon" class="fa-solid fa-play"></i>
+                                </button>
+
+                                <div class="volume-group">
+                                    <button id="customMuteBtn" class="ctrl-btn" title="Mute / Unmute">
+                                        <i id="customMuteIcon" class="fa-solid fa-volume-high"></i>
+                                    </button>
+                                    <input type="range" id="customVolumeSlider" min="0" max="100" step="1" value="100" class="volume-slider">
+                                </div>
+
+                                <button id="customRewind10Btn" class="ctrl-btn-text" title="Rewind 10s">
+                                    <i class="fa-solid fa-rotate-left"></i><span class="skip-label"> 10s</span>
+                                </button>
+                                <span id="customTimeDisplay" class="custom-time-display">0:00 / 0:00</span>
+                                <button id="customForward10Btn" class="ctrl-btn-text" title="Forward 10s">
+                                    <span class="skip-label">10s </span><i class="fa-solid fa-rotate-right"></i>
+                                </button>
+                            </div>
+
+                            <div class="controls-right-group">
+                                <div class="speed-menu-container">
+                                    <button id="speedMenuBtn" class="speed-btn" title="Speed">1x</button>
+                                    <div id="speedMenuDropdown" class="speed-menu-dropdown" style="display: none;">
+                                        <div class="speed-option" data-speed="0.75">0.75x</div>
+                                        <div class="speed-option active" data-speed="1">1x (Normal)</div>
+                                        <div class="speed-option" data-speed="1.25">1.25x</div>
+                                        <div class="speed-option" data-speed="1.5">1.5x</div>
+                                        <div class="speed-option" data-speed="2">2x</div>
+                                    </div>
+                                </div>
+
+                                <button id="pipBtn" class="ctrl-btn" title="Picture-in-Picture">
+                                    <i class="fa-solid fa-clone"></i>
+                                </button>
+                                <button id="fullscreenBtn" class="ctrl-btn" title="Fullscreen">
+                                    <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pipPlaceholderCard" class="pip-placeholder-card" style="display: none;">
+                    <h3>Playing in Mini-Player</h3>
+                    <p style="font-size: 0.85rem; margin-top: 4px;">Video is docked to the bottom corner of your screen.</p>
+                    <button id="pipReturnBtn" class="btn-ret-pip">Return to Video</button>
+                </div>
+
+                <!-- Video Meta & Reactions -->
+                <div class="video-action-bar">
+                    <div class="video-meta-info">
+                        <h2 id="modalLessonTitle" class="video-headline">Video Title</h2>
+                        <span id="modalVideoCategory" class="video-badge-pill">Category</span>
+                        <a id="channelBar" class="channel-bar" target="_blank" rel="noopener">
+                            <img id="channelLogo" class="channel-logo" alt="">
+                            <span>
+                                <span id="channelName" class="channel-name"></span>
+                                <span class="channel-note">Video by this YouTube channel</span>
+                            </span>
+                        </a>
+                        <p id="modalLessonDesc" class="video-description-text"></p>
+                    </div>
+
+                    <!-- YouTube Reaction Pill -->
+                    <div class="yt-reaction-pill">
+                        <button id="likeBtn" class="reaction-btn" title="Like video">
+                            <i class="fa-regular fa-thumbs-up"></i> <span id="likeCount">0</span>
+                        </button>
+                        <div class="reaction-divider"></div>
+                        <button id="dislikeBtn" class="reaction-btn" title="Dislike video">
+                            <i class="fa-regular fa-thumbs-down"></i> <span id="dislikeCount">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="comments-container">
+                    <h3 class="comments-heading">
+                        <i class="fa-regular fa-comments"></i> Questions & Comments
+                    </h3>
+                    <div class="comment-input-box">
+                        <input type="text" id="commentUserName" class="comment-user-input" placeholder="Your name">
+                        <input type="text" id="commentTextInput" class="comment-text-input" placeholder="Ask a question or leave feedback...">
+                        <button id="submitCommentBtn" class="comment-submit-btn">Post</button>
+                    </div>
+                    <div id="commentsList" class="comments-list"></div>
+                </div>
+            </div>
+
+            <!-- Playlist Sidebar -->
+            <div class="player-sidebar">
+                <div class="sidebar-head">
+                    <div class="sidebar-title">All Guidance Videos</div>
+                    <div id="sidebarTotalCount" class="sidebar-counter">0 Videos Available</div>
+                </div>
+                <ul id="lessonsList" class="lessons-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "https://career-guidance-api.useasonline.workers.dev";
+
+        let ytPlayer = null;
+        let playerReady = false;
+        let playerToken = 0;
+        let allVideos = [];
+        let currentVideo = null;
+        let updateTimer = null;
+
+        // Load the YouTube API only after the callback exists (avoids a timing bug)
+        const youTubeApi = new Promise((resolve, reject) => {
+            window.onYouTubeIframeAPIReady = resolve;
+            const tag = document.createElement("script");
+            tag.src = "https://www.youtube.com/iframe_api";
+            tag.onerror = () => reject(new Error("YouTube API blocked"));
+            document.head.appendChild(tag);
+        });
+        youTubeApi.catch(err => console.error(err));
+
+        // Accepts a plain video ID or any common YouTube link
+        function getYouTubeId(value) {
+            const text = String(value || "").trim();
+            const match = text.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+            return match ? match[1] : text;
+        }
+
+        // Admin's thumbnail link if given, otherwise YouTube's own image
+        function setThumbnail(img, video, size) {
+            const fallback = `https://img.youtube.com/vi/${getYouTubeId(video.youtube_id)}/${size}.jpg`;
+            img.onerror = () => { img.onerror = null; img.src = fallback; };
+            img.src = video.thumbnail_url || fallback;
+            img.alt = video.title;
+        }
+
+        // ---- Cut parts: start time and skipped ranges set by the admin ----
+        let removedParts = [];
+        let lastSkipAt = 0;
+
+        function buildRemovedParts(video) {
+            let skips = [];
+            try { skips = JSON.parse(video.skips || "[]"); } catch (e) {}
+            const parts = [[0, Number(video.start_time) || 0], ...skips]
+                .map(p => [Number(p[0]), Number(p[1])])
+                .filter(p => p[1] > p[0])
+                .sort((a, b) => a[0] - b[0]);
+            const merged = [];
+            parts.forEach(p => {
+                const last = merged[merged.length - 1];
+                if (last && p[0] <= last[1]) last[1] = Math.max(last[1], p[1]);
+                else merged.push(p);
+            });
+            return merged;
+        }
+
+        // Real YouTube time -> time shown to the student (cut parts removed)
+        function toShown(real) {
+            return removedParts.reduce((t, [from, to]) => t - Math.max(0, Math.min(real, to) - from), real);
+        }
+
+        // Time shown to the student -> real YouTube time
+        function toReal(shown) {
+            return removedParts.reduce((t, [from, to]) => (t >= from ? t + (to - from) : t), shown);
+        }
+
+        function seekShown(shown) {
+            const total = toShown(ytPlayer.getDuration());
+            ytPlayer.seekTo(toReal(Math.min(Math.max(0, shown), total)), true);
+        }
+
+        function skipRemovedPart() {
+            if (!playerReady || ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) return;
+            const now = ytPlayer.getCurrentTime();
+            const part = removedParts.find(([from, to]) => now >= from && now < to - 0.3);
+            if (part && Date.now() - lastSkipAt > 800) {
+                lastSkipAt = Date.now();
+                ytPlayer.seekTo(part[1] + 0.1, true);
+            }
+        }
+
+        // ---- YouTuber name and logo ----
+        function showChannel(name, logo, url) {
+            const bar = document.getElementById("channelBar");
+            bar.style.display = name ? "flex" : "none";
+            document.getElementById("channelName").textContent = name || "";
+            const img = document.getElementById("channelLogo");
+            img.style.display = logo ? "block" : "none";
+            if (logo) img.src = logo;
+            if (url && url.startsWith("https://")) bar.href = url;
+            else bar.removeAttribute("href");
+        }
+
+        function destroyPlayer() {
+            playerToken++;
+            playerReady = false;
+            clearInterval(updateTimer);
+            if (ytPlayer && typeof ytPlayer.destroy === "function") ytPlayer.destroy();
+            ytPlayer = null;
+            const oldMount = document.getElementById("ytPlayerMount");
+            if (oldMount) oldMount.remove();
+            resetControls();
+        }
+
+        function resetControls() {
+            const slider = document.getElementById("customScrubSlider");
+            slider.value = 0;
+            updateScrubBackground(slider, 0);
+            document.getElementById("customTimeDisplay").innerText = "0:00 / 0:00";
+            document.getElementById("customPlayIcon").className = "fa-solid fa-play";
+            document.getElementById("bigCenterPlayBtn").style.display = "none";
+            document.getElementById("videoWrapper").classList.remove("started");
+            document.getElementById("videoErrorBox").style.display = "none";
+        }
+
+        function showVideoError(message, videoId) {
+            document.getElementById("videoErrorText").innerText = message;
+            document.getElementById("videoErrorLink").href = `https://www.youtube.com/watch?v=${videoId}`;
+            document.getElementById("videoErrorBox").style.display = "flex";
+        }
+
+        // A fresh player for every video, created while the modal is visible
+        async function createPlayer(video) {
+            destroyPlayer();
+            removedParts = buildRemovedParts(video);
+            const rawId = video.youtube_id;
+            const token = playerToken;
+            const videoId = getYouTubeId(rawId);
+
+            try {
+                await youTubeApi;
+            } catch (err) {
+                if (token === playerToken) showVideoError("The YouTube player could not load. Check your internet or ad blocker.", videoId);
+                return;
+            }
+            if (token !== playerToken) return; // closed or switched while loading
+
+            const mount = document.createElement("div");
+            mount.id = "ytPlayerMount";
+            document.getElementById("videoWrapper").prepend(mount);
+
+            const playerVars = {
+                autoplay: 1,
+                controls: 0,
+                rel: 0,
+                disablekb: 1,
+                iv_load_policy: 3,
+                playsinline: 1
+            };
+            if (Number(video.start_time) > 0) playerVars.start = Math.floor(video.start_time);
+            if (location.protocol.startsWith("http")) playerVars.origin = location.origin;
+
+            ytPlayer = new YT.Player(mount, {
+                height: "100%",
+                width: "100%",
+                videoId: videoId,
+                playerVars: playerVars,
+                events: {
+                    onReady: () => {
+                        if (token !== playerToken) return;
+                        playerReady = true;
+                        applyUserSettings();
+                        startProgressTracking();
+                        ytPlayer.playVideo();
+                    },
+                    onStateChange: (e) => {
+                        if (token === playerToken) onPlayerStateChange(e);
+                    },
+                    onError: (e) => {
+                        if (token !== playerToken) return;
+                        const messages = {
+                            2: "The video ID is not valid.",
+                            100: "This video is private or was removed.",
+                            101: "The owner has disabled playback on other websites.",
+                            150: "The owner has disabled playback on other websites.",
+                            153: "YouTube could not identify this website. Open the page from a web server, not as a local file."
+                        };
+                        showVideoError(`${messages[e.data] || "This video could not be played."} (Error ${e.data})`, videoId);
+                    }
+                }
+            });
+        }
+
+        // Keep the chosen volume, mute and speed when switching videos
+        function applyUserSettings() {
+            const volume = Number(document.getElementById("customVolumeSlider").value);
+            ytPlayer.setVolume(volume);
+            const muted = document.getElementById("customMuteIcon").classList.contains("fa-volume-xmark");
+            muted ? ytPlayer.mute() : ytPlayer.unMute();
+            const active = document.querySelector(".speed-option.active");
+            if (active) ytPlayer.setPlaybackRate(parseFloat(active.dataset.speed));
+        }
+
+        function onPlayerStateChange(event) {
+            const playIcon = document.getElementById("customPlayIcon");
+            const centerPlay = document.getElementById("bigCenterPlayBtn");
+
+            if (event.data === YT.PlayerState.PLAYING) {
+                document.getElementById("videoWrapper").classList.add("started");
+                // Fallback: if no channel was saved, ask the player for the name
+                if (!currentVideo.channel_name && typeof ytPlayer.getVideoData === "function") {
+                    showChannel(ytPlayer.getVideoData().author);
+                }
+                if (typeof ytPlayer.unloadModule === "function") {
+                    ytPlayer.unloadModule("captions");
+                }
+                playIcon.className = "fa-solid fa-pause";
+                centerPlay.style.display = "none";
+            } else {
+                playIcon.className = "fa-solid fa-play";
+                if (event.data === YT.PlayerState.PAUSED) {
+                    centerPlay.style.display = "flex";
+                }
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            if (!playerReady) return;
+            skipRemovedPart();
+            const full = ytPlayer.getDuration() || 0;
+            const dur = full ? toShown(full) : 0;
+            const cur = Math.min(toShown(ytPlayer.getCurrentTime() || 0), dur);
+            if (dur > 0) {
+                const slider = document.getElementById("customScrubSlider");
+                const pct = (cur / dur) * 100;
+                slider.value = pct;
+                updateScrubBackground(slider, pct);
+                document.getElementById("customTimeDisplay").innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
+            }
+        }
+
+        // Runs from "ready" onwards, so the length appears as soon as YouTube reports it
+        function startProgressTracking() {
+            clearInterval(updateTimer);
+            updateTimer = setInterval(updateProgress, 250);
+        }
+
+        function updateScrubBackground(slider, pct) {
+            slider.style.background = `linear-gradient(to right, var(--primary-purple) 0%, var(--primary-purple) ${pct}%, rgba(255, 255, 255, 0.15) ${pct}%, rgba(255, 255, 255, 0.15) 100%)`;
+        }
+
+        function formatTime(s) {
+            const hrs = Math.floor(s / 3600);
+            const mins = Math.floor((s % 3600) / 60);
+            const secs = String(Math.floor(s % 60)).padStart(2, "0");
+            return hrs > 0 ? `${hrs}:${String(mins).padStart(2, "0")}:${secs}` : `${mins}:${secs}`;
+        }
+
+        function updateFullscreenIcon(isFs) {
+            const icon = document.getElementById("fullscreenIcon");
+            if (icon) {
+                icon.className = isFs ? "fa-solid fa-compress" : "fa-solid fa-expand";
+            }
+        }
+
+        function exitAllFullscreen() {
+            const container = document.getElementById("videoContainer");
+            container.classList.remove("pseudo-fullscreen");
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+            updateFullscreenIcon(false);
+        }
+
+        function setupCustomControls() {
+            const togglePlay = () => {
+                if (!playerReady) return;
+                ytPlayer.getPlayerState() === YT.PlayerState.PLAYING ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+            };
+            document.getElementById("customPlayPauseBtn").onclick = togglePlay;
+            document.getElementById("videoClickOverlay").onclick = togglePlay;
+
+            const scrub = document.getElementById("customScrubSlider");
+            scrub.oninput = (e) => {
+                if (!playerReady) return;
+                const pct = e.target.value;
+                updateScrubBackground(scrub, pct);
+                seekShown((pct / 100) * toShown(ytPlayer.getDuration()));
+            };
+
+            document.getElementById("customRewind10Btn").onclick = () => {
+                if (playerReady) seekShown(toShown(ytPlayer.getCurrentTime()) - 10);
+            };
+            document.getElementById("customForward10Btn").onclick = () => {
+                if (playerReady) seekShown(toShown(ytPlayer.getCurrentTime()) + 10);
+            };
+
+            const volSlider = document.getElementById("customVolumeSlider");
+            volSlider.oninput = (e) => {
+                if (!playerReady) return;
+                const level = Number(e.target.value);
+                ytPlayer.setVolume(level);
+                level === 0 ? ytPlayer.mute() : ytPlayer.unMute();
+                document.getElementById("customMuteIcon").className = level === 0 ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+            };
+
+            document.getElementById("customMuteBtn").onclick = () => {
+                if (!playerReady) return;
+                if (ytPlayer.isMuted()) {
+                    ytPlayer.unMute();
+                    volSlider.value = ytPlayer.getVolume();
+                    document.getElementById("customMuteIcon").className = "fa-solid fa-volume-high";
+                } else {
+                    ytPlayer.mute();
+                    volSlider.value = 0;
+                    document.getElementById("customMuteIcon").className = "fa-solid fa-volume-xmark";
+                }
+            };
+
+            const speedBtn = document.getElementById("speedMenuBtn");
+            const speedDropdown = document.getElementById("speedMenuDropdown");
+            speedBtn.onclick = (e) => {
+                e.stopPropagation();
+                speedDropdown.style.display = speedDropdown.style.display === "none" ? "block" : "none";
+            };
+            document.addEventListener("click", () => {
+                speedDropdown.style.display = "none";
+            });
+
+            document.querySelectorAll(".speed-option").forEach(opt => {
+                opt.onclick = () => {
+                    const spd = parseFloat(opt.dataset.speed);
+                    if (playerReady) ytPlayer.setPlaybackRate(spd);
+                    speedBtn.innerText = opt.innerText.split(" ")[0];
+                    document.querySelectorAll(".speed-option").forEach(o => o.classList.remove("active"));
+                    opt.classList.add("active");
+                    speedDropdown.style.display = "none";
+                };
+            });
+
+            const container = document.getElementById("videoContainer");
+            const pipTitle = document.getElementById("pipTitleBar");
+            const pipPlace = document.getElementById("pipPlaceholderCard");
+
+            document.getElementById("pipBtn").onclick = () => {
+                exitAllFullscreen();
+                container.classList.add("pip-floating");
+                pipTitle.style.display = "flex";
+                pipPlace.style.display = "block";
+            };
+
+            const exitPip = () => {
+                container.classList.remove("pip-floating");
+                pipTitle.style.display = "none";
+                pipPlace.style.display = "none";
+            };
+            document.getElementById("exitPipBtn").onclick = exitPip;
+            document.getElementById("pipReturnBtn").onclick = exitPip;
+
+            // Fullscreen with Permissions-Policy & Mobile Fallback
+            document.getElementById("fullscreenBtn").onclick = () => {
+                exitPip();
+                const isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                const isPseudoFs = container.classList.contains("pseudo-fullscreen");
+
+                if (isNativeFs || isPseudoFs) {
+                    exitAllFullscreen();
+                    return;
+                }
+
+                const reqFs = container.requestFullscreen || container.webkitRequestFullscreen || container.msRequestFullscreen;
+                if (reqFs && document.fullscreenEnabled !== false) {
+                    try {
+                        const promise = reqFs.call(container);
+                        if (promise && typeof promise.then === "function") {
+                            promise
+                                .then(() => updateFullscreenIcon(true))
+                                .catch(() => {
+                                    container.classList.add("pseudo-fullscreen");
+                                    updateFullscreenIcon(true);
+                                });
+                        } else {
+                            updateFullscreenIcon(true);
+                        }
+                    } catch (err) {
+                        container.classList.add("pseudo-fullscreen");
+                        updateFullscreenIcon(true);
+                    }
+                } else {
+                    container.classList.add("pseudo-fullscreen");
+                    updateFullscreenIcon(true);
+                }
+            };
+
+            const syncFsState = () => {
+                const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || container.classList.contains("pseudo-fullscreen"));
+                updateFullscreenIcon(isFs);
+            };
+            document.addEventListener("fullscreenchange", syncFsState);
+            document.addEventListener("webkitfullscreenchange", syncFsState);
+        }
+
+        async function loadVideos() {
+            try {
+                const res = await fetch(`${API_BASE}/api/videos`);
+                allVideos = await res.json();
+                renderGrid(allVideos);
+                renderSidebar(allVideos);
+            } catch (err) {
+                console.error("Cloudflare Worker fetch error:", err);
+            }
+        }
+
+        function renderGrid(videos) {
+            const grid = document.getElementById("coursesGrid");
+            grid.innerHTML = "";
+            videos.forEach(v => {
+                const card = document.createElement("div");
+                card.className = "course-card";
+                card.innerHTML = `
+                    <img>
+                    <div class="card-content">
+                        <span class="card-category">${v.category}</span>
+                        <h3 class="card-title">${v.title}</h3>
+                    </div>
+                `;
+                setThumbnail(card.querySelector("img"), v, "hqdefault");
+                card.onclick = () => openVideo(v);
+                grid.appendChild(card);
+            });
+        }
+
+        function renderSidebar(videos) {
+            const list = document.getElementById("lessonsList");
+            document.getElementById("sidebarTotalCount").innerText = `${videos.length} Videos Available`;
+            list.innerHTML = "";
+            videos.forEach(v => {
+                const li = document.createElement("li");
+                li.className = "lesson-item";
+                li.id = `sidebar_item_${v.id}`;
+                li.innerHTML = `
+                    <img class="lesson-thumb">
+                    <div>
+                        <div class="lesson-item-title">${v.title}</div>
+                        <span class="lesson-item-cat">${v.category}</span>
+                    </div>
+                `;
+                setThumbnail(li.querySelector("img"), v, "mqdefault");
+                li.onclick = () => openVideo(v);
+                list.appendChild(li);
+            });
+        }
+
+        function openVideo(video) {
+            currentVideo = video;
+            document.getElementById("modalCourseTitle").innerText = video.title;
+            document.getElementById("modalLessonTitle").innerText = video.title;
+            document.getElementById("modalVideoCategory").innerText = video.category;
+            document.getElementById("modalLessonDesc").innerText = video.description || "";
+            document.getElementById("likeCount").innerText = video.likes || 0;
+            document.getElementById("dislikeCount").innerText = video.dislikes || 0;
+
+            document.querySelectorAll(".lesson-item").forEach(el => el.classList.remove("active"));
+            const activeItem = document.getElementById(`sidebar_item_${video.id}`);
+            if (activeItem) activeItem.classList.add("active");
+
+            document.getElementById("playerModal").style.display = "flex";
+            showChannel(video.channel_name, video.channel_logo, video.channel_url);
+            createPlayer(video);
+            loadComments(video.id);
+        }
+
+        document.getElementById("closeModalBtn").onclick = () => {
+            exitAllFullscreen();
+            document.getElementById("videoContainer").classList.remove("pip-floating");
+            document.getElementById("pipTitleBar").style.display = "none";
+            document.getElementById("pipPlaceholderCard").style.display = "none";
+            document.getElementById("playerModal").style.display = "none";
+            destroyPlayer();
+        };
+
+        // Likes / Dislikes
+        document.getElementById("likeBtn").onclick = () => sendReaction("like");
+        document.getElementById("dislikeBtn").onclick = () => sendReaction("dislike");
+
+        async function sendReaction(type) {
+            if (!currentVideo) return;
+            const res = await fetch(`${API_BASE}/api/react`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ video_id: currentVideo.id, action_type: type })
+            });
+            const data = await res.json();
+            if (data.counts) {
+                document.getElementById("likeCount").innerText = data.counts.likes || 0;
+                document.getElementById("dislikeCount").innerText = data.counts.dislikes || 0;
+            }
+        }
+
+        // Comments System
+        async function loadComments(videoId) {
+            const list = document.getElementById("commentsList");
+            list.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">Loading comments...</p>`;
+            const res = await fetch(`${API_BASE}/api/comments?videoId=${videoId}`);
+            const comments = await res.json();
+
+            list.innerHTML = "";
+            if (!comments.length) {
+                list.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">No comments yet. Start the conversation!</p>`;
+                return;
+            }
+
+            comments.forEach(c => {
+                const card = document.createElement("div");
+                card.className = "comment-card";
+                card.innerHTML = `
+                    <div class="comment-card-author"></div>
+                    <div class="comment-card-body"></div>
+                `;
+                // textContent stops anyone from injecting code through a comment
+                card.querySelector(".comment-card-author").textContent = c.user_name;
+                card.querySelector(".comment-card-body").textContent = c.comment_text;
+                list.appendChild(card);
+            });
+        }
+
+        document.getElementById("submitCommentBtn").onclick = async () => {
+            const nameInput = document.getElementById("commentUserName");
+            const textInput = document.getElementById("commentTextInput");
+            const user = nameInput.value.trim() || "Student";
+            const text = textInput.value.trim();
+            if (!text || !currentVideo) return;
+
+            await fetch(`${API_BASE}/api/comments`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ video_id: currentVideo.id, user_name: user, comment_text: text })
+            });
+
+            textInput.value = "";
+            loadComments(currentVideo.id);
+        };
+
+        // Real-time search filter
+        document.getElementById("searchInput").oninput = (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = allVideos.filter(v => 
+                v.title.toLowerCase().includes(val) || 
+                v.category.toLowerCase().includes(val)
+            );
+            renderGrid(filtered);
+        };
+
+        setupCustomControls();
+        window.onload = loadVideos;
+    </script>
+</body>
+</html>
