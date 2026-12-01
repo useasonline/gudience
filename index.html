@@ -571,6 +571,33 @@
             min-width: 0;
         }
 
+        .channel-bar {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .channel-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+        }
+
+        .channel-name {
+            display: block;
+            font-weight: 800;
+            font-size: 0.92rem;
+        }
+
+        .channel-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
         .video-headline {
             font-size: 1.25rem;
             font-weight: 800;
@@ -1038,6 +1065,13 @@
                     <div class="video-meta-info">
                         <h2 id="modalLessonTitle" class="video-headline">Video Title</h2>
                         <span id="modalVideoCategory" class="video-badge-pill">Category</span>
+                        <a id="channelBar" class="channel-bar" target="_blank" rel="noopener">
+                            <img id="channelLogo" class="channel-logo" alt="">
+                            <span>
+                                <span id="channelName" class="channel-name"></span>
+                                <span class="channel-note">Video by this YouTube channel</span>
+                            </span>
+                        </a>
                         <p id="modalLessonDesc" class="video-description-text"></p>
                     </div>
 
@@ -1105,6 +1139,71 @@
             return match ? match[1] : text;
         }
 
+        // Admin's thumbnail link if given, otherwise YouTube's own image
+        function setThumbnail(img, video, size) {
+            const fallback = `https://img.youtube.com/vi/${getYouTubeId(video.youtube_id)}/${size}.jpg`;
+            img.onerror = () => { img.onerror = null; img.src = fallback; };
+            img.src = video.thumbnail_url || fallback;
+            img.alt = video.title;
+        }
+
+        // ---- Cut parts: start time and skipped ranges set by the admin ----
+        let removedParts = [];
+        let lastSkipAt = 0;
+
+        function buildRemovedParts(video) {
+            let skips = [];
+            try { skips = JSON.parse(video.skips || "[]"); } catch (e) {}
+            const parts = [[0, Number(video.start_time) || 0], ...skips]
+                .map(p => [Number(p[0]), Number(p[1])])
+                .filter(p => p[1] > p[0])
+                .sort((a, b) => a[0] - b[0]);
+            const merged = [];
+            parts.forEach(p => {
+                const last = merged[merged.length - 1];
+                if (last && p[0] <= last[1]) last[1] = Math.max(last[1], p[1]);
+                else merged.push(p);
+            });
+            return merged;
+        }
+
+        // Real YouTube time -> time shown to the student (cut parts removed)
+        function toShown(real) {
+            return removedParts.reduce((t, [from, to]) => t - Math.max(0, Math.min(real, to) - from), real);
+        }
+
+        // Time shown to the student -> real YouTube time
+        function toReal(shown) {
+            return removedParts.reduce((t, [from, to]) => (t >= from ? t + (to - from) : t), shown);
+        }
+
+        function seekShown(shown) {
+            const total = toShown(ytPlayer.getDuration());
+            ytPlayer.seekTo(toReal(Math.min(Math.max(0, shown), total)), true);
+        }
+
+        function skipRemovedPart() {
+            if (!playerReady || ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) return;
+            const now = ytPlayer.getCurrentTime();
+            const part = removedParts.find(([from, to]) => now >= from && now < to - 0.3);
+            if (part && Date.now() - lastSkipAt > 800) {
+                lastSkipAt = Date.now();
+                ytPlayer.seekTo(part[1] + 0.1, true);
+            }
+        }
+
+        // ---- YouTuber name and logo ----
+        function showChannel(name, logo, url) {
+            const bar = document.getElementById("channelBar");
+            bar.style.display = name ? "flex" : "none";
+            document.getElementById("channelName").textContent = name || "";
+            const img = document.getElementById("channelLogo");
+            img.style.display = logo ? "block" : "none";
+            if (logo) img.src = logo;
+            if (url && url.startsWith("https://")) bar.href = url;
+            else bar.removeAttribute("href");
+        }
+
         function destroyPlayer() {
             playerToken++;
             playerReady = false;
@@ -1134,8 +1233,10 @@
         }
 
         // A fresh player for every video, created while the modal is visible
-        async function createPlayer(rawId) {
+        async function createPlayer(video) {
             destroyPlayer();
+            removedParts = buildRemovedParts(video);
+            const rawId = video.youtube_id;
             const token = playerToken;
             const videoId = getYouTubeId(rawId);
 
@@ -1159,6 +1260,7 @@
                 iv_load_policy: 3,
                 playsinline: 1
             };
+            if (Number(video.start_time) > 0) playerVars.start = Math.floor(video.start_time);
             if (location.protocol.startsWith("http")) playerVars.origin = location.origin;
 
             ytPlayer = new YT.Player(mount, {
@@ -1208,6 +1310,10 @@
 
             if (event.data === YT.PlayerState.PLAYING) {
                 document.getElementById("videoWrapper").classList.add("started");
+                // Fallback: if no channel was saved, ask the player for the name
+                if (!currentVideo.channel_name && typeof ytPlayer.getVideoData === "function") {
+                    showChannel(ytPlayer.getVideoData().author);
+                }
                 if (typeof ytPlayer.unloadModule === "function") {
                     ytPlayer.unloadModule("captions");
                 }
@@ -1224,8 +1330,10 @@
 
         function updateProgress() {
             if (!playerReady) return;
-            const cur = ytPlayer.getCurrentTime() || 0;
-            const dur = ytPlayer.getDuration() || 0;
+            skipRemovedPart();
+            const full = ytPlayer.getDuration() || 0;
+            const dur = full ? toShown(full) : 0;
+            const cur = Math.min(toShown(ytPlayer.getCurrentTime() || 0), dur);
             if (dur > 0) {
                 const slider = document.getElementById("customScrubSlider");
                 const pct = (cur / dur) * 100;
@@ -1238,7 +1346,7 @@
         // Runs from "ready" onwards, so the length appears as soon as YouTube reports it
         function startProgressTracking() {
             clearInterval(updateTimer);
-            updateTimer = setInterval(updateProgress, 500);
+            updateTimer = setInterval(updateProgress, 250);
         }
 
         function updateScrubBackground(slider, pct) {
@@ -1285,15 +1393,14 @@
                 if (!playerReady) return;
                 const pct = e.target.value;
                 updateScrubBackground(scrub, pct);
-                const seekTo = (pct / 100) * ytPlayer.getDuration();
-                ytPlayer.seekTo(seekTo, true);
+                seekShown((pct / 100) * toShown(ytPlayer.getDuration()));
             };
 
             document.getElementById("customRewind10Btn").onclick = () => {
-                if (playerReady) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 10), true);
+                if (playerReady) seekShown(toShown(ytPlayer.getCurrentTime()) - 10);
             };
             document.getElementById("customForward10Btn").onclick = () => {
-                if (playerReady) ytPlayer.seekTo(Math.min(ytPlayer.getDuration(), ytPlayer.getCurrentTime() + 10), true);
+                if (playerReady) seekShown(toShown(ytPlayer.getCurrentTime()) + 10);
             };
 
             const volSlider = document.getElementById("customVolumeSlider");
@@ -1419,12 +1526,13 @@
                 const card = document.createElement("div");
                 card.className = "course-card";
                 card.innerHTML = `
-                    <img src="https://img.youtube.com/vi/${getYouTubeId(v.youtube_id)}/hqdefault.jpg" alt="${v.title}">
+                    <img>
                     <div class="card-content">
                         <span class="card-category">${v.category}</span>
                         <h3 class="card-title">${v.title}</h3>
                     </div>
                 `;
+                setThumbnail(card.querySelector("img"), v, "hqdefault");
                 card.onclick = () => openVideo(v);
                 grid.appendChild(card);
             });
@@ -1439,12 +1547,13 @@
                 li.className = "lesson-item";
                 li.id = `sidebar_item_${v.id}`;
                 li.innerHTML = `
-                    <img class="lesson-thumb" src="https://img.youtube.com/vi/${getYouTubeId(v.youtube_id)}/mqdefault.jpg">
+                    <img class="lesson-thumb">
                     <div>
                         <div class="lesson-item-title">${v.title}</div>
                         <span class="lesson-item-cat">${v.category}</span>
                     </div>
                 `;
+                setThumbnail(li.querySelector("img"), v, "mqdefault");
                 li.onclick = () => openVideo(v);
                 list.appendChild(li);
             });
@@ -1464,7 +1573,8 @@
             if (activeItem) activeItem.classList.add("active");
 
             document.getElementById("playerModal").style.display = "flex";
-            createPlayer(video.youtube_id);
+            showChannel(video.channel_name, video.channel_logo, video.channel_url);
+            createPlayer(video);
             loadComments(video.id);
         }
 
