@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Career Guidance - Video Portal</title>
     <!-- FontAwesome Icons -->
@@ -324,6 +325,32 @@
             height: 100%;
             z-index: 10;
             cursor: pointer;
+        }
+
+        /* Until the video starts, let taps reach YouTube's own play button */
+        .video-wrapper:not(.started) .video-click-overlay {
+            pointer-events: none;
+        }
+
+        .video-error-box {
+            position: absolute;
+            inset: 0;
+            z-index: 18;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 1rem;
+            text-align: center;
+            background: #000000;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        .video-error-box a {
+            color: #a78bfa;
+            font-weight: 700;
         }
 
         .big-center-play-btn {
@@ -942,6 +969,11 @@
                         </div>
 
                         <div id="videoClickOverlay" class="video-click-overlay"></div>
+
+                        <div id="videoErrorBox" class="video-error-box">
+                            <span id="videoErrorText"></span>
+                            <a id="videoErrorLink" href="#" target="_blank" rel="noopener">Watch on YouTube</a>
+                        </div>
                     </div>
 
                     <!-- Modern Video Controls Bar -->
@@ -1046,44 +1078,128 @@
         </div>
     </div>
 
-    <!-- YouTube IFrame API -->
-    <script src="https://www.youtube.com/iframe_api"></script>
-
     <script>
         const API_BASE = "https://career-guidance-api.useasonline.workers.dev";
 
         let ytPlayer = null;
+        let playerReady = false;
+        let playerToken = 0;
         let allVideos = [];
         let currentVideo = null;
         let updateTimer = null;
 
-        function onYouTubeIframeAPIReady() {
-            ytPlayer = new YT.Player('ytPlayerMount', {
-                height: '100%',
-                width: '100%',
-                playerVars: { 
-                    'autoplay': 0, 
-                    'controls': 0,
-                    'rel': 0,
-                    'modestbranding': 1,
-                    'disablekb': 1,
-                    'iv_load_policy': 3,
-                    'fs': 1,
-                    'playsinline': 1,
-                    'cc_load_policy': 0
-                },
+        // Load the YouTube API only after the callback exists (avoids a timing bug)
+        const youTubeApi = new Promise((resolve, reject) => {
+            window.onYouTubeIframeAPIReady = resolve;
+            const tag = document.createElement("script");
+            tag.src = "https://www.youtube.com/iframe_api";
+            tag.onerror = () => reject(new Error("YouTube API blocked"));
+            document.head.appendChild(tag);
+        });
+        youTubeApi.catch(err => console.error(err));
+
+        // Accepts a plain video ID or any common YouTube link
+        function getYouTubeId(value) {
+            const text = String(value || "").trim();
+            const match = text.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+            return match ? match[1] : text;
+        }
+
+        function destroyPlayer() {
+            playerToken++;
+            playerReady = false;
+            clearInterval(updateTimer);
+            if (ytPlayer && typeof ytPlayer.destroy === "function") ytPlayer.destroy();
+            ytPlayer = null;
+            const oldMount = document.getElementById("ytPlayerMount");
+            if (oldMount) oldMount.remove();
+            resetControls();
+        }
+
+        function resetControls() {
+            const slider = document.getElementById("customScrubSlider");
+            slider.value = 0;
+            updateScrubBackground(slider, 0);
+            document.getElementById("customTimeDisplay").innerText = "0:00 / 0:00";
+            document.getElementById("customPlayIcon").className = "fa-solid fa-play";
+            document.getElementById("bigCenterPlayBtn").style.display = "none";
+            document.getElementById("videoWrapper").classList.remove("started");
+            document.getElementById("videoErrorBox").style.display = "none";
+        }
+
+        function showVideoError(message, videoId) {
+            document.getElementById("videoErrorText").innerText = message;
+            document.getElementById("videoErrorLink").href = `https://www.youtube.com/watch?v=${videoId}`;
+            document.getElementById("videoErrorBox").style.display = "flex";
+        }
+
+        // A fresh player for every video, created while the modal is visible
+        async function createPlayer(rawId) {
+            destroyPlayer();
+            const token = playerToken;
+            const videoId = getYouTubeId(rawId);
+
+            try {
+                await youTubeApi;
+            } catch (err) {
+                if (token === playerToken) showVideoError("The YouTube player could not load. Check your internet or ad blocker.", videoId);
+                return;
+            }
+            if (token !== playerToken) return; // closed or switched while loading
+
+            const mount = document.createElement("div");
+            mount.id = "ytPlayerMount";
+            document.getElementById("videoWrapper").prepend(mount);
+
+            const playerVars = {
+                autoplay: 1,
+                controls: 0,
+                rel: 0,
+                disablekb: 1,
+                iv_load_policy: 3,
+                playsinline: 1
+            };
+            if (location.protocol.startsWith("http")) playerVars.origin = location.origin;
+
+            ytPlayer = new YT.Player(mount, {
+                height: "100%",
+                width: "100%",
+                videoId: videoId,
+                playerVars: playerVars,
                 events: {
-                    'onReady': (e) => {
-                        const iframe = e.target.getIframe();
-                        if (iframe) {
-                            iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture');
-                            iframe.setAttribute('allowfullscreen', '');
-                        }
-                        setupCustomControls();
+                    onReady: () => {
+                        if (token !== playerToken) return;
+                        playerReady = true;
+                        applyUserSettings();
+                        startProgressTracking();
+                        ytPlayer.playVideo();
                     },
-                    'onStateChange': onPlayerStateChange
+                    onStateChange: (e) => {
+                        if (token === playerToken) onPlayerStateChange(e);
+                    },
+                    onError: (e) => {
+                        if (token !== playerToken) return;
+                        const messages = {
+                            2: "The video ID is not valid.",
+                            100: "This video is private or was removed.",
+                            101: "The owner has disabled playback on other websites.",
+                            150: "The owner has disabled playback on other websites.",
+                            153: "YouTube could not identify this website. Open the page from a web server, not as a local file."
+                        };
+                        showVideoError(`${messages[e.data] || "This video could not be played."} (Error ${e.data})`, videoId);
+                    }
                 }
             });
+        }
+
+        // Keep the chosen volume, mute and speed when switching videos
+        function applyUserSettings() {
+            const volume = Number(document.getElementById("customVolumeSlider").value);
+            ytPlayer.setVolume(volume);
+            const muted = document.getElementById("customMuteIcon").classList.contains("fa-volume-xmark");
+            muted ? ytPlayer.mute() : ytPlayer.unMute();
+            const active = document.querySelector(".speed-option.active");
+            if (active) ytPlayer.setPlaybackRate(parseFloat(active.dataset.speed));
         }
 
         function onPlayerStateChange(event) {
@@ -1091,35 +1207,38 @@
             const centerPlay = document.getElementById("bigCenterPlayBtn");
 
             if (event.data === YT.PlayerState.PLAYING) {
-                if (ytPlayer && typeof ytPlayer.unloadModule === 'function') {
+                document.getElementById("videoWrapper").classList.add("started");
+                if (typeof ytPlayer.unloadModule === "function") {
                     ytPlayer.unloadModule("captions");
                 }
                 playIcon.className = "fa-solid fa-pause";
                 centerPlay.style.display = "none";
-                startProgressTracking();
             } else {
                 playIcon.className = "fa-solid fa-play";
-                clearInterval(updateTimer);
                 if (event.data === YT.PlayerState.PAUSED) {
                     centerPlay.style.display = "flex";
                 }
             }
+            updateProgress();
         }
 
+        function updateProgress() {
+            if (!playerReady) return;
+            const cur = ytPlayer.getCurrentTime() || 0;
+            const dur = ytPlayer.getDuration() || 0;
+            if (dur > 0) {
+                const slider = document.getElementById("customScrubSlider");
+                const pct = (cur / dur) * 100;
+                slider.value = pct;
+                updateScrubBackground(slider, pct);
+                document.getElementById("customTimeDisplay").innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
+            }
+        }
+
+        // Runs from "ready" onwards, so the length appears as soon as YouTube reports it
         function startProgressTracking() {
             clearInterval(updateTimer);
-            updateTimer = setInterval(() => {
-                if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
-                const cur = ytPlayer.getCurrentTime();
-                const dur = ytPlayer.getDuration();
-                if (dur > 0) {
-                    const slider = document.getElementById("customScrubSlider");
-                    const pct = (cur / dur) * 100;
-                    slider.value = pct;
-                    updateScrubBackground(slider, pct);
-                    document.getElementById("customTimeDisplay").innerText = `${formatTime(cur)} / ${formatTime(dur)}`;
-                }
-            }, 500);
+            updateTimer = setInterval(updateProgress, 500);
         }
 
         function updateScrubBackground(slider, pct) {
@@ -1127,9 +1246,10 @@
         }
 
         function formatTime(s) {
-            const mins = Math.floor(s / 60);
-            const secs = Math.floor(s % 60);
-            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            const hrs = Math.floor(s / 3600);
+            const mins = Math.floor((s % 3600) / 60);
+            const secs = String(Math.floor(s % 60)).padStart(2, "0");
+            return hrs > 0 ? `${hrs}:${String(mins).padStart(2, "0")}:${secs}` : `${mins}:${secs}`;
         }
 
         function updateFullscreenIcon(isFs) {
@@ -1154,7 +1274,7 @@
 
         function setupCustomControls() {
             const togglePlay = () => {
-                if (!ytPlayer) return;
+                if (!playerReady) return;
                 ytPlayer.getPlayerState() === YT.PlayerState.PLAYING ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
             };
             document.getElementById("customPlayPauseBtn").onclick = togglePlay;
@@ -1162,7 +1282,7 @@
 
             const scrub = document.getElementById("customScrubSlider");
             scrub.oninput = (e) => {
-                if (!ytPlayer || !ytPlayer.getDuration) return;
+                if (!playerReady) return;
                 const pct = e.target.value;
                 updateScrubBackground(scrub, pct);
                 const seekTo = (pct / 100) * ytPlayer.getDuration();
@@ -1170,21 +1290,23 @@
             };
 
             document.getElementById("customRewind10Btn").onclick = () => {
-                if (ytPlayer) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 10), true);
+                if (playerReady) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 10), true);
             };
             document.getElementById("customForward10Btn").onclick = () => {
-                if (ytPlayer) ytPlayer.seekTo(Math.min(ytPlayer.getDuration(), ytPlayer.getCurrentTime() + 10), true);
+                if (playerReady) ytPlayer.seekTo(Math.min(ytPlayer.getDuration(), ytPlayer.getCurrentTime() + 10), true);
             };
 
             const volSlider = document.getElementById("customVolumeSlider");
             volSlider.oninput = (e) => {
-                if (!ytPlayer) return;
-                ytPlayer.setVolume(e.target.value);
-                e.target.value == 0 ? ytPlayer.mute() : ytPlayer.unMute();
+                if (!playerReady) return;
+                const level = Number(e.target.value);
+                ytPlayer.setVolume(level);
+                level === 0 ? ytPlayer.mute() : ytPlayer.unMute();
+                document.getElementById("customMuteIcon").className = level === 0 ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
             };
 
             document.getElementById("customMuteBtn").onclick = () => {
-                if (!ytPlayer) return;
+                if (!playerReady) return;
                 if (ytPlayer.isMuted()) {
                     ytPlayer.unMute();
                     volSlider.value = ytPlayer.getVolume();
@@ -1209,7 +1331,7 @@
             document.querySelectorAll(".speed-option").forEach(opt => {
                 opt.onclick = () => {
                     const spd = parseFloat(opt.dataset.speed);
-                    if (ytPlayer) ytPlayer.setPlaybackRate(spd);
+                    if (playerReady) ytPlayer.setPlaybackRate(spd);
                     speedBtn.innerText = opt.innerText.split(" ")[0];
                     document.querySelectorAll(".speed-option").forEach(o => o.classList.remove("active"));
                     opt.classList.add("active");
@@ -1297,7 +1419,7 @@
                 const card = document.createElement("div");
                 card.className = "course-card";
                 card.innerHTML = `
-                    <img src="https://img.youtube.com/vi/${v.youtube_id}/hqdefault.jpg" alt="${v.title}">
+                    <img src="https://img.youtube.com/vi/${getYouTubeId(v.youtube_id)}/hqdefault.jpg" alt="${v.title}">
                     <div class="card-content">
                         <span class="card-category">${v.category}</span>
                         <h3 class="card-title">${v.title}</h3>
@@ -1317,7 +1439,7 @@
                 li.className = "lesson-item";
                 li.id = `sidebar_item_${v.id}`;
                 li.innerHTML = `
-                    <img class="lesson-thumb" src="https://img.youtube.com/vi/${v.youtube_id}/mqdefault.jpg">
+                    <img class="lesson-thumb" src="https://img.youtube.com/vi/${getYouTubeId(v.youtube_id)}/mqdefault.jpg">
                     <div>
                         <div class="lesson-item-title">${v.title}</div>
                         <span class="lesson-item-cat">${v.category}</span>
@@ -1341,17 +1463,8 @@
             const activeItem = document.getElementById(`sidebar_item_${video.id}`);
             if (activeItem) activeItem.classList.add("active");
 
-            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-                ytPlayer.loadVideoById({
-                    videoId: video.youtube_id,
-                    suggestedQuality: 'hd1080'
-                });
-                if (typeof ytPlayer.unloadModule === 'function') {
-                    ytPlayer.unloadModule("captions");
-                }
-            }
-
             document.getElementById("playerModal").style.display = "flex";
+            createPlayer(video.youtube_id);
             loadComments(video.id);
         }
 
@@ -1361,9 +1474,7 @@
             document.getElementById("pipTitleBar").style.display = "none";
             document.getElementById("pipPlaceholderCard").style.display = "none";
             document.getElementById("playerModal").style.display = "none";
-            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-                ytPlayer.stopVideo();
-            }
+            destroyPlayer();
         };
 
         // Likes / Dislikes
@@ -1401,9 +1512,12 @@
                 const card = document.createElement("div");
                 card.className = "comment-card";
                 card.innerHTML = `
-                    <div class="comment-card-author">${c.user_name}</div>
-                    <div class="comment-card-body">${c.comment_text}</div>
+                    <div class="comment-card-author"></div>
+                    <div class="comment-card-body"></div>
                 `;
+                // textContent stops anyone from injecting code through a comment
+                card.querySelector(".comment-card-author").textContent = c.user_name;
+                card.querySelector(".comment-card-body").textContent = c.comment_text;
                 list.appendChild(card);
             });
         }
@@ -1435,6 +1549,7 @@
             renderGrid(filtered);
         };
 
+        setupCustomControls();
         window.onload = loadVideos;
     </script>
 </body>
